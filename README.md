@@ -20,7 +20,8 @@ O sistema detecta automaticamente a fonte de energia conectada (**Bateria**, **C
 - **Zero conflito entre GNOME, TuneD e `asusd`**: realiza a troca via D-Bus (`net.hadess.PowerProfiles` / `tuned-ppd`), mantendo a interface do GNOME, o TuneD e o `platform_profile` sincronizados (com fallback automático para `asusctl` + `tuned-adm`).
 - **Ajuste de PPT pós-troca**: aplica `ppt_apu_sppt` e `ppt_platform_sppt` via `asus-armoury` **após** a mudança de perfil (com pequeno delay de `0.5s`), evitando que a BIOS sobrescreva os valores.
 - **Gerenciamento de dGPU**: garante `power/control = auto` na GPU dedicada (`0000:03:00.0`) para permitir runtime PM.
-- **Debounce integrado**: aguarda `2s` antes de aplicar mudanças para ignorar picos ou desconexões momentâneas.
+- **Debounce e lock integrados**: aguarda `2s` e serializa execuções via `flock` para ignorar oscilações momentâneas ou eventos duplicados do `udev`.
+- **Notificações no desktop**: exibe notificação nativa no GNOME (`notify-send`) sempre que o perfil realmente muda, informando a fonte detectada, os limites de PPT e o teto das fans.
 - **Perfil TuneD customizado (`laptop-performance`)**: configurado para notebooks AMD com `governor=powersave`, `energy_performance_preference=performance` e `boost=1`, entregando máxima performance sob demanda sem travar os clocks em idle.
 
 ---
@@ -118,6 +119,7 @@ asus-auto-power-profile/
   - `tuned` e `tuned-ppd` (substituto moderno do `power-profiles-daemon` no Fedora)
   - `asusctl` (`asusd`)
   - Módulo de kernel `asus-armoury` (para controle de `ppt_apu_sppt` e `ppt_platform_sppt`)
+  - `libnotify` (`notify-send`, opcional — para notificações visuais ao trocar de perfil)
 
 ---
 
