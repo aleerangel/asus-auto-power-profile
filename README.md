@@ -37,6 +37,31 @@ O sistema detecta automaticamente a fonte de energia conectada (**Bateria**, **C
 
 ---
 
+## 🌀 Curva de Fans (`asusd` / `asusctl`)
+
+Quando o script troca o perfil de energia (`Quiet`, `Balanced` ou `Performance`), o `asusd` aplica automaticamente a curva de ventoinhas (**CPU** e **GPU**) correspondente configurada em `/etc/asusd/fan_curves.ron` (todas habilitadas com `enabled: true`):
+
+| Perfil | Temperaturas (°C) | PWM (0–255) | Comportamento |
+| :--- | :--- | :--- | :--- |
+| **`Quiet`** (Bateria) | `45, 52, 58, 64, 70, 76, 82, 88` | `0, 15, 30, 55, 85, 125, 175, 225` | Fanless (`0`) até 45 °C e rampa silenciosa progressiva |
+| **`Balanced`** (USB-C) | `40, 50, 58, 64, 70, 76, 82, 88` | `25, 40, 65, 95, 130, 165, 190, 204` | Rotação suave a partir de 40 °C, limitada a ~80% (`204`) |
+| **`Performance`** (Fonte 240W) | `40, 48, 54, 60, 64, 68, 75, 85` | `128, 155, 185, 215, 238, 255, 255, 255` | Inicia em ~50% (`128`) aos 40 °C e atinge 100% (`255`) a partir de 68 °C |
+
+### Comandos úteis para gerenciar as curvas
+
+```bash
+# Ver quais perfis estão com curva de fan habilitada
+asusctl fan-curve --get-enabled
+
+# Inspecionar a curva de um perfil específico (Quiet, Balanced ou Performance)
+asusctl fan-curve --mod-profile Performance
+
+# Exemplo: ajustar manualmente a curva da CPU no perfil Balanced (valores em % ou 0-255)
+asusctl fan-curve --mod-profile Balanced --fan cpu --data "40c:10%,50c:16%,58c:25%,64c:37%,70c:51%,76c:65%,82c:75%,88c:80%"
+```
+
+---
+
 ## 🔄 Arquitetura e Fluxo
 
 ```mermaid
