@@ -20,6 +20,19 @@ if [ -f /etc/tuned/ppd.conf.bak ]; then
     mv /etc/tuned/ppd.conf.bak /etc/tuned/ppd.conf
 fi
 
+if [ -f /etc/asusd/fan_curves.ron.bak ]; then
+    echo ">>> Restaurando backup de /etc/asusd/fan_curves.ron..."
+    WAS_ASUSD_ACTIVE=0
+    if systemctl is-active --quiet asusd.service; then
+        WAS_ASUSD_ACTIVE=1
+        systemctl stop asusd.service
+    fi
+    mv /etc/asusd/fan_curves.ron.bak /etc/asusd/fan_curves.ron
+    if [ "$WAS_ASUSD_ACTIVE" -eq 1 ]; then
+        systemctl start asusd.service
+    fi
+fi
+
 echo ">>> Recarregando udev e systemd..."
 udevadm control --reload-rules
 systemctl daemon-reload

@@ -45,7 +45,7 @@ Quando o script troca o perfil de energia (`Quiet`, `Balanced` ou `Performance`)
 
 | Perfil | Temperaturas (°C) | PWM (0–255) | Comportamento |
 | :--- | :--- | :--- | :--- |
-| **`Quiet`** (Bateria) | `45, 52, 58, 64, 70, 76, 82, 88` | `0, 15, 30, 55, 85, 125, 175, 225` | Fanless (`0`) até 45 °C e rampa silenciosa progressiva |
+| **`Quiet`** (Bateria) | `45, 52, 58, 64, 70, 76, 82, 88` | `0, 15, 30, 55, 85, 125, 175, 204` | Fanless (`0`) até 45 °C e rampa silenciosa limitada a ~80% (`204`) |
 | **`Balanced`** (USB-C) | `40, 50, 58, 64, 70, 76, 82, 88` | `25, 40, 65, 95, 130, 165, 190, 204` | Rotação suave a partir de 40 °C, limitada a ~80% (`204`) |
 | **`Performance`** (Fonte 240W) | `40, 48, 54, 60, 64, 68, 75, 85` | `128, 155, 185, 215, 238, 255, 255, 255` | Inicia em ~50% (`128`) aos 40 °C e atinge 100% (`255`) a partir de 68 °C |
 
@@ -90,6 +90,8 @@ flowchart TD
 asus-auto-power-profile/
 ├── assets/
 │   └── fan-curves.png                           # Gráfico comparativo das curvas de fan por perfil
+├── asusd/
+│   └── fan_curves.ron                           # Curvas de ventoinhas (Quiet, Balanced e Performance)
 ├── scripts/
 │   └── auto-power-profile.sh                    # Script principal de detecção e aplicação de perfis
 ├── systemd/
@@ -139,6 +141,7 @@ O instalador irá:
 - Copiar `auto-power-profile.sh` para `/usr/local/bin/`
 - Instalar o perfil `laptop-performance` em `/etc/tuned/profiles/laptop-performance/`
 - Fazer backup do `/etc/tuned/ppd.conf` existente (como `ppd.conf.bak`) e aplicar a nova configuração
+- Fazer backup de `/etc/asusd/fan_curves.ron` (como `fan_curves.ron.bak`) e aplicar as curvas de ventoinhas
 - Instalar a regra `udev` e o serviço `systemd`, recarregando ambos e habilitando `asus-auto-power.service`
 
 ---
