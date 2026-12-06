@@ -27,19 +27,21 @@ O sistema detecta automaticamente a fonte de energia conectada (**Bateria**, **C
 
 ## 📊 Matriz de Perfis
 
-| Fonte de Energia | Perfil `asusctl` | Perfil TuneD | Perfil PPD (GNOME) | `ppt_apu_sppt` | `ppt_platform_sppt` | dGPU `power/control` |
-| :--- | :--- | :--- | :--- | :---: | :---: | :---: |
-| **Bateria** (`BAT0 = Discharging`) | `Quiet` | `powersave` | `power-saver` | `25W` | `45W` | `auto` |
-| **USB-C** (`USBC000:001 = 1`) | `Balanced` | `balanced` | `balanced` | `25W` | `45W` | `auto` |
-| **Fonte 240W** (`ADP0 = 1`) | `Performance` | `laptop-performance` | `performance` | `45W` | `120W` | `auto` |
+| Fonte de Energia | Perfil `asusctl` | Perfil TuneD | Perfil PPD (GNOME) | `ppt_apu_sppt` | `ppt_platform_sppt` |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| **Bateria** (`BAT0 = Discharging`) | `Quiet` | `powersave` | `power-saver` | `25W` | `45W` |
+| **USB-C** (`USBC000:001 = 1`) | `Balanced` | `balanced` | `balanced` | `25W` | `45W` |
+| **Fonte 240W** (`ADP0 = 1`) | `Performance` | `laptop-performance` | `performance` | `45W` | `120W` |
 
-> **Nota**: na bateria, o script também ajusta via `gsettings` na sessão ativa do usuário (`idle-dim false` e `idle-delay 0`) para evitar que a tela apague por inatividade.
+> **Nota**: em todos os perfis a dGPU é mantida em `power/control = auto` (runtime PM). Na bateria, o script também ajusta via `gsettings` na sessão ativa do usuário (`idle-dim false` e `idle-delay 0`) para evitar que a tela apague por inatividade.
 
 ---
 
 ## 🌀 Curva de Fans (`asusd` / `asusctl`)
 
 Quando o script troca o perfil de energia (`Quiet`, `Balanced` ou `Performance`), o `asusd` aplica automaticamente a curva de ventoinhas (**CPU** e **GPU**) correspondente configurada em `/etc/asusd/fan_curves.ron` (todas habilitadas com `enabled: true`):
+
+![Curvas de Ventoinha por Perfil](assets/fan-curves.png)
 
 | Perfil | Temperaturas (°C) | PWM (0–255) | Comportamento |
 | :--- | :--- | :--- | :--- |
@@ -86,6 +88,8 @@ flowchart TD
 
 ```text
 asus-auto-power-profile/
+├── assets/
+│   └── fan-curves.png                           # Gráfico comparativo das curvas de fan por perfil
 ├── scripts/
 │   └── auto-power-profile.sh                    # Script principal de detecção e aplicação de perfis
 ├── systemd/
