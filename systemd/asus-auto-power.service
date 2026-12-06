@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply ASUS/Tuned power profile at boot
+After=tuned.service tuned-ppd.service asusd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/auto-power-profile.sh
+
+[Install]
+WantedBy=graphical.target
