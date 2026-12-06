@@ -30,7 +30,7 @@ O sistema detecta automaticamente a fonte de energia conectada (**Bateria**, **C
 | Fonte de Energia | Perfil `asusctl` | Perfil TuneD | Perfil PPD (GNOME) | `ppt_apu_sppt` | `ppt_platform_sppt` | dGPU `power/control` |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
 | **Bateria** (`BAT0 = Discharging`) | `Quiet` | `powersave` | `power-saver` | `25W` | `45W` | `auto` |
-| **USB-C** (`USBC000:001 = 1`) | `Balanced` | `balanced` | `balanced` | `20W` | `35W` | `auto` |
+| **USB-C** (`USBC000:001 = 1`) | `Balanced` | `balanced` | `balanced` | `25W` | `45W` | `auto` |
 | **Fonte 240W** (`ADP0 = 1`) | `Performance` | `laptop-performance` | `performance` | `45W` | `120W` | `auto` |
 
 > **Nota**: na bateria, o script também ajusta via `gsettings` na sessão ativa do usuário (`idle-dim false` e `idle-delay 0`) para evitar que a tela apague por inatividade.
@@ -47,7 +47,7 @@ flowchart TD
     D --> E{"BAT0 == Discharging?"}
     E -- Sim --> F["Quiet / powersave / power-saver<br/>PPT: 25W / 45W + gsettings"]
     E -- Não --> G{"USB-C online == 1?"}
-    G -- Sim --> H["Balanced / balanced / balanced<br/>PPT: 20W / 35W"]
+    G -- Sim --> H["Balanced / balanced / balanced<br/>PPT: 25W / 45W"]
     G -- Não --> I{"ADP0 (240W) online == 1?"}
     I -- Sim --> J["Performance / laptop-performance / performance<br/>PPT: 45W / 120W"]
     F & H & J --> K["busctl -> tuned-ppd<br/>(fallback: asusctl + tuned-adm)"]

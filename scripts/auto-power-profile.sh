@@ -70,8 +70,8 @@ else
         NOVO_SYS_PERFIL="balanced"
         NOVO_PPD_PERFIL="balanced"
         NOVO_DGPU_PM="auto"
-        NOVO_PPT_APU="20"
-        NOVO_PPT_PLAT="35"
+        NOVO_PPT_APU="25"
+        NOVO_PPT_PLAT="45"
     elif [ "$(cat /sys/class/power_supply/$FONTE_240/online 2>/dev/null)" == "1" ]; then
         NOVO_PERFIL="Performance"
         NOVO_SYS_PERFIL="laptop-performance"
