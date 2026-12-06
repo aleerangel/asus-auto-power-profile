@@ -1,11 +1,14 @@
 #!/bin/bash
 
-# Debounce para ignorar picos/quedas momentâneas de energia
-sleep 2
-
-# Evita execuções simultâneas disparadas por múltiplos eventos udev (BAT0 + ADP0/USB-C)
-exec 9>/run/asus-auto-power-profile.lock
+# Coalesce múltiplos eventos simultâneos do udev (mantém no máximo 1 em execução + 1 na fila)
+exec 8>/run/asus-auto-power-wait.lock
+flock -n 8 || exit 0
+exec 9>/run/asus-auto-power.lock
 flock 9
+flock -u 8
+
+# Debounce para estabilizar leitura de sysfs e ignorar picos/quedas momentâneas
+sleep 2
 
 STATUS_BATERIA=$(cat /sys/class/power_supply/BAT0/status 2>/dev/null)
 FONTE_240="ADP0"
@@ -13,6 +16,7 @@ FONTE_USBC="ucsi-source-psy-USBC000:001"
 DGPU_POWER_CTL="/sys/bus/pci/devices/0000:03:00.0/power/control"
 PPT_APU_DIR="/sys/class/firmware-attributes/asus-armoury/attributes/ppt_apu_sppt"
 PPT_PLAT_DIR="/sys/class/firmware-attributes/asus-armoury/attributes/ppt_platform_sppt"
+NOTIF_ID_FILE="/run/asus-auto-power-notif.id"
 
 apply_ppt_limit() {
     local attr_dir="$1"
@@ -58,6 +62,33 @@ run_in_user_session() {
     [ -z "$user_id" ] || [ ! -S "$bus_path" ] && return 0
 
     sudo -u "$user" DBUS_SESSION_BUS_ADDRESS="unix:path=$bus_path" "$@" 2>/dev/null || true
+}
+
+send_profile_notification() {
+    local icon="$1"
+    local title="$2"
+    local body="$3"
+    local replace_args=()
+    local prev_id new_id
+
+    command -v notify-send >/dev/null 2>&1 || return 0
+
+    if [ -r "$NOTIF_ID_FILE" ]; then
+        prev_id=$(cat "$NOTIF_ID_FILE" 2>/dev/null)
+        if [[ "$prev_id" =~ ^[0-9]+$ ]]; then
+            replace_args=(-r "$prev_id")
+        fi
+    fi
+
+    new_id=$(run_in_user_session notify-send -p -e \
+        "${replace_args[@]}" \
+        -a "ASUS Power Profile" \
+        -i "$icon" \
+        "$title" "$body")
+
+    if [[ "$new_id" =~ ^[0-9]+$ ]]; then
+        echo "$new_id" > "$NOTIF_ID_FILE"
+    fi
 }
 
 NOVO_PERFIL=""
@@ -130,11 +161,7 @@ if [ -n "$NOVO_PERFIL" ]; then
     apply_ppt_limit "$PPT_APU_DIR" "$NOVO_PPT_APU"
     apply_ppt_limit "$PPT_PLAT_DIR" "$NOVO_PPT_PLAT"
 
-    if [ "$TROCOU_PERFIL" -eq 1 ] && command -v notify-send >/dev/null 2>&1; then
-        run_in_user_session notify-send \
-            -a "ASUS Power Profile" \
-            -i "$NOTIF_ICON" \
-            -h string:x-canonical-private-synchronous:asus-power-profile \
-            "$NOTIF_TITLE" "$NOTIF_BODY"
+    if [ "$TROCOU_PERFIL" -eq 1 ]; then
+        send_profile_notification "$NOTIF_ICON" "$NOTIF_TITLE" "$NOTIF_BODY"
     fi
 fi
