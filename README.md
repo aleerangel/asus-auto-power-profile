@@ -29,7 +29,7 @@ O sistema detecta automaticamente a fonte de energia conectada (**Bateria**, **C
 
 | Fonte de Energia | Perfil `asusctl` | Perfil TuneD | Perfil PPD (GNOME) | `ppt_apu_sppt` | `ppt_platform_sppt` | dGPU `power/control` |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
-| **Bateria** (`BAT0 = Discharging`) | `Quiet` | `powersave` | `power-saver` | `20W` | `25W` | `auto` |
+| **Bateria** (`BAT0 = Discharging`) | `Quiet` | `powersave` | `power-saver` | `25W` | `45W` | `auto` |
 | **USB-C** (`USBC000:001 = 1`) | `Balanced` | `balanced` | `balanced` | `20W` | `35W` | `auto` |
 | **Fonte 240W** (`ADP0 = 1`) | `Performance` | `laptop-performance` | `performance` | `45W` | `120W` | `auto` |
 
@@ -45,7 +45,7 @@ flowchart TD
     B["Evento de energia (udev)<br/>99-asus-power.rules"] -->|"systemd-run --no-block"| C
     C --> D["Debounce (sleep 2)"]
     D --> E{"BAT0 == Discharging?"}
-    E -- Sim --> F["Quiet / powersave / power-saver<br/>PPT: 20W / 25W + gsettings"]
+    E -- Sim --> F["Quiet / powersave / power-saver<br/>PPT: 25W / 45W + gsettings"]
     E -- Não --> G{"USB-C online == 1?"}
     G -- Sim --> H["Balanced / balanced / balanced<br/>PPT: 20W / 35W"]
     G -- Não --> I{"ADP0 (240W) online == 1?"}
