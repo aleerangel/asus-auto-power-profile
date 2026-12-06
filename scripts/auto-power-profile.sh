@@ -33,7 +33,7 @@ if [ "$STATUS_BATERIA" == "Discharging" ]; then
         sudo -u "$USUARIO_ATIVO" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$USER_ID/bus" \
             gsettings set org.gnome.settings-daemon.plugins.power idle-dim false
         sudo -u "$USUARIO_ATIVO" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$USER_ID/bus" \
-            gsettings set org.gnome.desktop.session idle-delay 300
+            gsettings set org.gnome.desktop.session idle-delay 0
     fi
 else
     # Checa o USB-C PRIMEIRO

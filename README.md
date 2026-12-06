@@ -14,7 +14,7 @@ O sistema detecta automaticamente a fonte de energia conectada (**Bateria**, **C
 ## ✨ Funcionalidades
 
 - **Troca automática por fonte de energia**:
-  - **Bateria (`Discharging`)**: ativa modo silencioso/econômico e ajusta o tempo de ociosidade da tela no GNOME (`idle-dim=false`, `idle-delay=300`).
+  - **Bateria (`Discharging`)**: ativa modo silencioso/econômico e impede que a tela escureça ou apague por inatividade no GNOME (`idle-dim=false`, `idle-delay=0`).
   - **USB-C (`ucsi-source-psy-USBC000:001`)**: ativa modo balanceado com limites de PPT reduzidos, ideal para carregadores USB-C de menor potência.
   - **Fonte 240W (`ADP0`)**: libera performance máxima com perfil customizado do TuneD (`laptop-performance`) e PPT estendido.
 - **Zero conflito entre GNOME, TuneD e `asusd`**: realiza a troca via D-Bus (`net.hadess.PowerProfiles` / `tuned-ppd`), mantendo a interface do GNOME, o TuneD e o `platform_profile` sincronizados (com fallback automático para `asusctl` + `tuned-adm`).
@@ -33,7 +33,7 @@ O sistema detecta automaticamente a fonte de energia conectada (**Bateria**, **C
 | **USB-C** (`USBC000:001 = 1`) | `Balanced` | `balanced` | `balanced` | `20W` | `35W` | `auto` |
 | **Fonte 240W** (`ADP0 = 1`) | `Performance` | `laptop-performance` | `performance` | `45W` | `120W` | `auto` |
 
-> **Nota**: na bateria, o script também ajusta via `gsettings` na sessão ativa do usuário (`idle-dim false` e `idle-delay 300`).
+> **Nota**: na bateria, o script também ajusta via `gsettings` na sessão ativa do usuário (`idle-dim false` e `idle-delay 0`) para evitar que a tela apague por inatividade.
 
 ---
 
