@@ -22,8 +22,8 @@ if [ "$STATUS_BATERIA" == "Discharging" ]; then
     NOVO_SYS_PERFIL="powersave"
     NOVO_PPD_PERFIL="power-saver"
     NOVO_DGPU_PM="auto"
-    NOVO_PPT_APU="25"
-    NOVO_PPT_PLAT="45"
+    NOVO_PPT_APU="20"
+    NOVO_PPT_PLAT="25"
 
     USUARIO_ATIVO=$(who | awk '$0 ~ /(:0|\(wayland\))/ {print $1; exit}')
     [ -z "$USUARIO_ATIVO" ] && USUARIO_ATIVO=$(loginctl list-sessions --no-legend | awk '{print $3}' | head -n 1)
